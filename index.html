@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Folio — Your space to think</title>
+<meta name="theme-color" content="#F2F2F7" />
+<meta name="description" content="Folio is your personal place for notes, tasks, plans, and everyday thoughts." />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<style>
+  :root {
+    --bg-canvas: #FFFFFF;
+    --bg-grouped: #F2F2F7;
+    --bg-card: #FFFFFF;
+    --bg-glass: rgba(255, 255, 255, 0.78);
+    --bg-glass-strong: rgba(255, 255, 255, 0.92);
+    --bg-hover: rgba(120, 120, 128, 0.12);
+    --bg-active: rgba(0, 122, 255, 0.14);
+    --ink-primary: #1C1C1E;
+    --ink-secondary: #6E6E73;
+    --ink-tertiary: #8E8E93;
+    --border-hairline: rgba(60, 60, 67, 0.12);
+    --border-glass: rgba(255, 255, 255, 0.75);
+    --accent: #007AFF;
+    --accent-hover: #0066D6;
+    --accent-soft: rgba(0, 122, 255, 0.14);
+    --orange: #FF9500;
+    --purple: #AF52DE;
+    --green: #34C759;
+    --danger: #FF3B30;
+    --shadow-glass: 0 12px 36px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-pill: 0 6px 20px rgba(0, 0, 0, 0.08);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-outer: 22px;
+    --radius-inner: 14px;
+    --radius-sm: 10px;
+  }
+
+  [data-theme="dark"] {
+    --bg-canvas: #1C1C1E;
+    --bg-grouped: #000000;
+    --bg-card: #2C2C2E;
+    --bg-glass: rgba(36, 36, 38, 0.78);
+    --bg-glass-strong: rgba(44, 44, 46, 0.92);
+    --bg-hover: rgba(120, 120, 128, 0.24);
+    --bg-active: rgba(10, 132, 255, 0.22);
+    --ink-primary: #F5F5F7;
+    --ink-secondary: #98989D;
+    --ink-tertiary: #636366;
+    --border-hairline: rgba(84, 84, 88, 0.36);
+    --border-glass: rgba(255, 255, 255, 0.14);
+    --accent: #0A84FF;
+    --accent-hover: #409CFF;
+    --accent-soft: rgba(10, 132, 255, 0.22);
+    --orange: #FF9F0A;
+    --purple: #BF5AF2;
+    --green: #30D158;
+    --danger: #FF453A;
+    --shadow-glass: 0 18px 44px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.38);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    background: var(--bg-grouped);
+    color: var(--ink-primary);
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    transition: background 0.25s var(--spring), color 0.25s var(--spring);
+  }
+
+  .app-shell {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* COLUMN 1: APPLE BENTO + GROUPED SIDEBAR */
+  .sidebar {
+    width: 268px;
+    min-width: 268px;
+    background: var(--bg-grouped);
+    border-right: 1px solid var(--border-hairline);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s var(--spring), width 0.3s var(--spring), min-width 0.3s var(--spring), opacity 0.25s ease;
+    z-index: 40;
+    overflow-y: auto;
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    padding: 16px 0;
+    opacity: 0;
+    overflow: hidden;
+    border-right: none;
+  }
+
+  .sidebar-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 14px;
+  }
+
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .app-icon-squircle {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, var(--accent), #5856D6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 2px 6px var(--accent-soft);
+  }
+
+  .theme-pill-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-card);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s var(--spring);
+  }
+
+  .theme-pill-btn:active {
+    transform: scale(0.92);
+  }
+
+  .spotlight-bar {
+    width: 100%;
+    height: 38px;
+    border-radius: 10px;
+    border: none;
+    background: var(--bg-hover);
+    color: var(--ink-secondary);
+    font-size: 14px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: background 0.18s ease;
+  }
+
+  .spotlight-bar:hover {
+    background: rgba(120, 120, 128, 0.18);
+    color: var(--ink-primary);
+  }
+
+  .spotlight-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .kbd {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-tertiary);
+    background: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 5px;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+  }
+
+  /* 2x2 Bento Grid */
+  .smart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .smart-tile {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 11px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 76px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1.5px solid transparent;
+    transition: transform 0.18s var(--spring), border-color 0.18s ease, background 0.18s ease;
+    user-select: none;
+  }
+
+  .smart-tile:active {
+    transform: scale(0.95);
+  }
+
+  .smart-tile.active {
+    border-color: var(--accent);
+  }
+
+  .smart-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .tile-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+
+  .tile-badge.blue { background: var(--accent); }
+  .tile-badge.orange { background: var(--orange); }
+  .tile-badge.purple { background: var(--purple); }
+  .tile-badge.green { background: var(--green); }
+
+  .tile-count {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .smart-tile.active .tile-label {
+    color: var(--ink-primary);
+  }
+
+  /* iOS Grouped Inset Folders */
+  .section-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-tertiary);
+    padding: 0 10px 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .inset-group {
+    background: var(--bg-card);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 16px;
+  }
+
+  .group-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s ease;
+  }
+
+  .group-row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 42px;
+    right: 0;
+    height: 1px;
+    background: var(--border-hairline);
+  }
+
+  .group-row:hover {
+    background: var(--bg-hover);
+  }
+
+  .group-row.active {
+    background: var(--bg-active);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .group-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .folder-icon {
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+  }
+
+  .chevron {
+    color: var(--ink-tertiary);
+    font-size: 14px;
+  }
+
+  .sidebar-footer {
+    padding-top: 8px;
+  }
+
+  .quick-log-pill {
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.16s var(--spring), background 0.16s ease;
+  }
+
+  .quick-log-pill:active {
+    transform: scale(0.97);
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 35;
+  }
+
+  /* COLUMN 2: SCANNABLE INDEX LIST */
+  .list-pane {
+    width: 290px;
+    min-width: 290px;
+    background: var(--bg-canvas);
+    border-right: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.28s var(--spring);
+    z-index: 20;
+  }
+
+  .list-pane.hidden {
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    border-right: none;
+  }
+
+  .list-header {
+    padding: 16px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .list-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .list-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .primary-pill-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 99px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: transform 0.16s var(--spring), background 0.16s ease;
+  }
+
+  .primary-pill-btn:active {
+    transform: scale(0.95);
+  }
+
+  .list-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 24px;
+  }
+
+  .list-card {
+    padding: 13px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: background 0.15s ease;
+  }
+
+  .list-card:hover {
+    background: var(--bg-hover);
+  }
+
+  .list-card.selected {
+    background: var(--bg-active);
+  }
+
+  .list-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .list-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .list-card-time {
+    font-weight: 500;
+    color: var(--ink-primary);
+    opacity: 0.72;
+    flex-shrink: 0;
+  }
+
+  .list-card-preview {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* COLUMN 3: CALM OPAQUE DETAIL CANVAS */
+  .canvas-pane {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .floating-topbar {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .glass-pill {
+    pointer-events: auto;
+    background: var(--bg-glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-pill);
+    border-radius: 99px;
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 99px;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .status-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding: 0 10px 0 4px;
+    white-space: nowrap;
+  }
+
+  .canvas-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 72px 24px 120px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .measure {
+    width: 100%;
+    max-width: 65ch;
+  }
+
+  .editor-date-stamp {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-tertiary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .editor-title-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+    margin-bottom: 16px;
+    line-height: 1.22;
+  }
+
+  .editor-title-input::placeholder {
+    color: var(--ink-tertiary);
+  }
+
+  .editor-body {
+    width: 100%;
+    min-height: 60vh;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 400;
+    line-height: 1.62;
+    color: var(--ink-primary);
+    resize: none;
+  }
+
+  /* Plans View */
+  .plan-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  .plan-progress-pill {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 12px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .plan-add-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+    background: var(--bg-grouped);
+    border-radius: 14px;
+    margin-bottom: 18px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .plan-add-row:focus-within {
+    border-color: var(--accent);
+    background: var(--bg-canvas);
+  }
+
+  .plan-add-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink-primary);
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--border-hairline);
+    transition: opacity 0.22s var(--spring);
+  }
+
+  .task-checkbox {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-tertiary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s var(--spring);
+    color: transparent;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .task-item.done .task-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    opacity: 0.48;
+  }
+
+  .task-tag {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: var(--bg-grouped);
+    padding: 3px 9px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  /* Logbook View */
+  .log-day-group {
+    margin-bottom: 28px;
+  }
+
+  .log-day-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-tertiary);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 0;
+  }
+
+  .log-time {
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-tertiary);
+    width: 66px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .log-content {
+    flex: 1;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink-primary);
+  }
+
+  .inline-hashtag {
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .log-composer-wrap {
+    position: absolute;
+    bottom: 18px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .log-composer {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 65ch;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-glass);
+    border-radius: 99px;
+    padding: 6px 8px 6px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .log-composer input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink-primary);
+  }
+
+  /* Contextual Selection Pill */
+  .selection-pill {
+    position: fixed;
+    display: none;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-glass);
+    border-radius: 99px;
+    padding: 4px 6px;
+    gap: 2px;
+    z-index: 100;
+  }
+
+  .sel-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 99px;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Cmd+K Command Palette */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+    z-index: 200;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .cmd-modal {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 14px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-glass);
+    border-radius: var(--radius-outer);
+    padding: 8px;
+  }
+
+  .cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ink-primary);
+  }
+
+  .cmd-mode-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cmd-results {
+    max-height: 280px;
+    overflow-y: auto;
+    padding-top: 6px;
+  }
+
+  .cmd-row {
+    padding: 11px 12px;
+    border-radius: var(--radius-inner);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .cmd-row:hover, .cmd-row.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .cmd-row:hover .cmd-sub, .cmd-row.active .cmd-sub {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .cmd-sub {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+
+  .cmd-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 12px 4px;
+    font-size: 12px;
+    color: var(--ink-tertiary);
+    border-top: 1px solid var(--border-hairline);
+    margin-top: 4px;
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .mobile-only {
+      display: inline-flex;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 284px;
+      min-width: 284px;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .sidebar.mobile-open {
+      transform: translateX(0);
+      width: 284px;
+      min-width: 284px;
+      opacity: 1;
+      padding: 16px 14px;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .list-pane {
+      width: 100%;
+      min-width: 100%;
+      border-right: none;
+    }
+
+    .app-shell.mobile-detail-open .list-pane {
+      display: none;
+    }
+
+    .app-shell:not(.mobile-detail-open).notes-mode .canvas-pane {
+      display: none;
+    }
+  }
+
+/* Folio 5 — quiet editorial workspace */
+:root{--bg-grouped:#f4f4f2;--bg-canvas:#fff;--bg-card:#fff;--accent:#3468c9;--accent-soft:#eaf0fb;--bg-active:#e8eef8;--ink-primary:#202124;--ink-secondary:#666a72;--ink-tertiary:#737780;--border-hairline:rgba(35,40,50,.09);--shadow-pill:0 3px 16px #2020300a;--spring:cubic-bezier(.2,.8,.2,1)}
+[data-theme=dark]{--bg-grouped:#17181b;--bg-canvas:#202124;--bg-card:#25262a;--accent:#8aafff;--accent-soft:#29364c;--bg-active:#303d54;--ink-tertiary:#a0a2a9;--border-hairline:#ffffff12;color-scheme:dark}
+button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px} button:active{transform:scale(.97)}
+.sidebar{width:248px;min-width:248px;padding:26px 16px 20px;background:var(--bg-grouped)}
+.app-brand{font-size:23px;letter-spacing:-1.2px}.app-icon-squircle{width:32px;height:32px;background:var(--ink-primary);color:var(--bg-canvas);border-radius:10px;box-shadow:none}.sidebar-top-bar{padding-bottom:22px}.theme-pill-btn{background:transparent;border:0;width:40px;height:40px}
+.spotlight-bar{height:43px;border-radius:12px;margin-bottom:26px;background:var(--bg-hover)}.smart-grid{display:flex;flex-direction:column;gap:4px;margin-bottom:28px}.smart-tile{min-height:46px;padding:7px 10px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;background:transparent;border:0;box-shadow:none;border-radius:9px;position:relative}.smart-tile.active{background:var(--bg-active)}.smart-tile-top{margin:0;display:contents}.tile-badge{width:27px;height:27px;border-radius:8px}.tile-badge.blue,.tile-badge.orange,.tile-badge.purple,.tile-badge.green{background:transparent;color:var(--ink-secondary)}.smart-tile.active .tile-badge{color:var(--accent)}.tile-label{font-size:14px;color:var(--ink-primary);font-weight:500}.tile-count,.smart-tile .kbd{position:absolute;right:12px;font-size:12px;color:var(--ink-secondary);font-weight:500;background:transparent;box-shadow:none}.inset-group{background:transparent;box-shadow:none}.group-row{border-radius:9px;padding:12px 10px}.group-row:not(:last-child)::after{display:none}.chevron{display:none}.section-header{font-size:11px;text-transform:uppercase;letter-spacing:1.3px}.quick-log-pill{background:var(--ink-primary);color:var(--bg-canvas);height:44px;border-radius:12px}
+.list-pane{width:310px;min-width:310px;background:var(--bg-grouped);border-right:1px solid var(--border-hairline)}.list-header{padding:30px 18px 15px}.list-title{font-size:29px;letter-spacing:-1.3px}.list-scroll{padding:6px 12px 24px}.list-card{padding:17px 14px;margin-bottom:7px;background:var(--bg-card);border:1px solid transparent;border-radius:13px}.list-card.selected{background:var(--bg-card);border-color:var(--accent);box-shadow:0 2px 8px #00000006}.list-card-title{font-size:15px;margin-bottom:8px}.list-card-meta{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.list-card-preview{max-width:100%;font-size:13px}.list-card-time{font-size:11px;color:var(--ink-secondary)}.primary-pill-btn{height:38px;border-radius:10px;background:var(--accent);color:white}.canvas-pane{background:var(--bg-canvas)}.floating-topbar{top:15px;left:24px;right:24px}.glass-pill{border:1px solid var(--border-hairline);box-shadow:none;border-radius:13px}.icon-btn{min-height:40px;min-width:40px;border-radius:9px}.canvas-scroll{padding:110px 44px 120px}.measure{max-width:680px}.editor-date-stamp{font-size:12px;margin-bottom:19px}.editor-title-input{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.045em;line-height:1.13;margin-bottom:24px}.editor-body{font-size:17px;line-height:1.8;letter-spacing:-.012em}.plan-add-row{border-radius:12px}.task-item{padding:17px 4px}.task-checkbox{background:transparent;color:transparent}.task-item.done .task-checkbox{color:white}.log-entry{padding:15px 0}.log-day-label{letter-spacing:1px}.log-composer{border-radius:16px}.cmd-modal{border-radius:20px}.cmd-row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-dock{display:none}.progress-track{height:5px;background:var(--bg-grouped);border-radius:8px;margin:0 0 24px;overflow:hidden}.progress-fill{height:100%;background:var(--accent);border-radius:8px;transition:width .35s var(--spring)}.list-summary{padding:0 20px 10px;font-size:12px;color:var(--ink-secondary)}
+@media(max-width:860px){.sidebar{width:min(320px,88vw);min-width:0}.sidebar.mobile-open{width:min(320px,88vw);min-width:0}.list-pane{width:100%;min-width:100%;background:var(--bg-canvas)}.list-pane.hidden{display:none}.list-header{padding:22px 18px 10px}.list-scroll{padding:8px 18px 110px}.list-card{background:var(--bg-grouped);padding:18px 16px}.list-card.selected{background:var(--bg-grouped);border-color:transparent}.canvas-scroll{padding:90px 22px 140px}.floating-topbar{left:12px;right:12px;top:12px}.editor-title-input{font-size:32px}.editor-body{font-size:16px}.mobile-dock{position:absolute;display:flex;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 28px));padding:5px;gap:3px;background:var(--bg-glass-strong);backdrop-filter:blur(22px);border:1px solid var(--border-hairline);box-shadow:var(--shadow-pill);border-radius:19px;z-index:30}.mobile-dock button{flex:1;border:0;background:transparent;color:var(--ink-secondary);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;font-size:10px;border-radius:13px}.mobile-dock button.active{background:var(--accent-soft);color:var(--accent)}.mobile-dock svg{width:21px;height:21px}.mobile-detail-open.notes-mode .mobile-dock{display:none}.log-composer-wrap{bottom:88px}.status-badge{font-size:11px;padding-right:4px}.icon-btn{padding:0 7px}.cmd-modal{margin:0 12px}.cmd-input{min-width:0}.task-tag{max-width:80px;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.home-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-secondary);margin-bottom:12px}.home-title{font-size:clamp(36px,6vw,58px);letter-spacing:-.065em;line-height:1.05;margin-bottom:12px}.home-sub{color:var(--ink-secondary);line-height:1.6;margin-bottom:28px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}.home-stat,.assist-panel{background:var(--bg-grouped);border:1px solid var(--border-hairline);border-radius:20px;padding:20px}.home-stat strong{display:block;font-size:32px;letter-spacing:-.05em;margin:8px 0}.home-stat small{color:var(--ink-secondary)}.home-stat button,.home-link{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;text-align:left}.home-section{font-size:20px;letter-spacing:-.03em;margin:26px 0 12px}.home-task{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border-hairline);font-size:15px}.home-task input{width:20px;height:20px;accent-color:var(--accent)}.assist-panel textarea{width:100%;min-height:130px;resize:vertical;border:0;background:transparent;color:var(--ink-primary);font:inherit;line-height:1.6;outline:none}.assist-panel:focus-within{border-color:var(--accent)}.assist-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.assist-actions select,.calendar-input{font:inherit;color:var(--ink-primary);background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:10px;padding:10px;min-width:0}.assist-result{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}.assist-result:empty{display:none}.calendar-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.calendar-row input[type=text]{flex:1;min-width:130px}.home-link{padding:10px 0}.home-stat{cursor:pointer;text-align:left;color:var(--ink-primary);font:inherit}.home-stat:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.assist-note{font-size:12px;color:var(--ink-secondary);margin-top:12px;line-height:1.5}@media(max-width:860px){.home-grid{gap:8px}.home-stat{padding:15px}.home-title{font-size:42px}.mobile-dock{width:calc(100% - 20px);max-width:440px}.mobile-dock button{font-size:10px}.mobile-dock svg{width:19px;height:19px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}.assist-panel{background:var(--bg-card);padding:16px;border-radius:18px;box-shadow:0 3px 18px #00000008}.capture-label{display:block;font-size:12px;font-weight:600;color:var(--ink-secondary);margin-bottom:10px}.assist-panel textarea{min-height:110px;resize:none;font-size:17px;line-height:1.6}.assist-panel textarea::placeholder{color:var(--ink-secondary)}.assist-actions{border-top:1px solid var(--border-hairline);padding-top:10px}.capture-spacer{flex:1}.quiet-action,.option-chip{font:inherit;font-size:13px;color:var(--accent);background:transparent;border:0;min-height:44px;cursor:pointer}.option-chip{border:1px solid var(--border-hairline);border-radius:12px;padding:8px 12px;color:var(--ink-secondary)}.option-chip.selected{background:var(--accent-soft);color:var(--accent);border-color:transparent}.assist-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.assistant-info{margin-top:20px;color:var(--ink-secondary);font-size:12px;line-height:1.6}.assistant-info summary{cursor:pointer;padding:8px 0}.primary-pill-btn{min-height:44px}.primary-pill-btn:disabled{opacity:.45;cursor:default}.suggestion-type{font-size:12px;color:var(--accent);display:block}.suggestion-copy{flex:1;min-width:0}.assist-result .home-task{align-items:flex-start}.assist-result .home-task input{flex-shrink:0}.assist-result{margin-bottom:14px}#assistView .home-title{font-size:clamp(30px,5vw,46px);letter-spacing:-.045em}#assistView .home-sub{margin-bottom:20px}.mobile-dock button{min-height:48px}.mobile-dock button:active,.primary-pill-btn:active{transform:scale(.97)}@media(max-width:860px){.canvas-scroll{padding:78px 20px 135px}.mobile-dock{gap:1px}.mobile-dock button{min-width:0}.assist-panel{padding:14px}.home-title{letter-spacing:-.045em}}
+</style>
+</head>
+<body>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<div class="app-shell notes-mode" id="appShell">
+  <!-- COLUMN 1: APPLE BENTO + GROUPED SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="sidebar-top-bar">
+        <div class="app-brand">
+          <div class="app-icon-squircle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <span>Folio</span>
+        </div>
+        <button type="button" class="theme-pill-btn" id="themeToggle" title="Toggle Appearance">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="spotlight-bar" id="openCmdBtn">
+        <span class="spotlight-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Search or Capture</span>
+        </span>
+        <span class="kbd">⌘K</span>
+      </button>
+
+      <!-- Apple Smart Summary Tiles (2x2 Bento Grid) -->
+      <div class="smart-grid"><div class="smart-tile" data-view="home"><div class="tile-badge blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg></div><div class="tile-label">Today</div></div><div class="smart-tile" data-view="assist"><div class="tile-badge blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></div><div class="tile-label">Assistant</div></div><div class="smart-tile" data-view="calendar"><div class="tile-badge blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg></div><div class="tile-label">Calendar</div></div>
+        <div class="smart-tile active" data-view="notes">
+          <div class="smart-tile-top">
+            <div class="tile-badge blue">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <span class="tile-count" id="notesCount">2</span>
+          </div>
+          <div class="tile-label">All Notes</div>
+        </div>
+
+        <div class="smart-tile" data-view="plans">
+          <div class="smart-tile-top">
+            <div class="tile-badge orange">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="tile-count" id="plansCount">2</span>
+          </div>
+          <div class="tile-label">Tasks</div>
+        </div>
+
+        <div class="smart-tile" data-view="logbook">
+          <div class="smart-tile-top">
+            <div class="tile-badge purple">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <span class="tile-count" id="logsCount">2</span>
+          </div>
+          <div class="tile-label">Journal</div>
+        </div>
+
+        <div class="smart-tile" id="newNoteTile">
+          <div class="smart-tile-top">
+            <div class="tile-badge green">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <span class="kbd" style="font-size:10px;">⌘N</span>
+          </div>
+          <div class="tile-label">New Note</div>
+        </div>
+      </div>
+
+      <!-- iOS Inset Grouped Folders -->
+      <div class="section-header">Collections</div>
+      <div class="inset-group" id="folderGroup">
+        <div class="group-row active" data-folder="all">
+          <div class="group-row-left">
+            <span class="folder-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span>Everything</span>
+          </div>
+          <span class="chevron">›</span>
+        </div>
+        <div class="group-row" data-folder="Design">
+          <div class="group-row-left">
+            <span class="folder-icon" style="color: var(--purple);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </span>
+            <span>Design & Craft</span>
+          </div>
+          <span class="chevron">›</span>
+        </div>
+        <div class="group-row" data-folder="Personal">
+          <div class="group-row-left">
+            <span class="folder-icon" style="color: var(--orange);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <span>Personal & Study</span>
+          </div>
+          <span class="chevron">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button type="button" class="quick-log-pill" id="quickLogShortcutBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Quick Log Entry</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- COLUMN 2: SCANNABLE INDEX LIST -->
+  <section class="list-pane" id="listPane">
+    <div class="list-header">
+      <div class="list-header-left">
+        <button type="button" class="icon-btn mobile-only" id="mobileMenuFromListBtn" aria-label="Open Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h2 class="list-title" id="listPaneTitle">Notes</h2>
+      </div>
+      <button type="button" class="primary-pill-btn" id="newNoteBtn">+ New</button>
+    </div>
+    <div class="list-summary" id="listSummary"></div><div class="list-scroll" id="notesList"></div>
+  </section>
+
+  <!-- COLUMN 3: CALM OPAQUE DETAIL CANVAS -->
+  <main class="canvas-pane">
+    <div class="floating-topbar">
+      <div class="glass-pill">
+        <button type="button" class="icon-btn mobile-only" id="mobileBackBtn" style="color: var(--accent); font-weight: 600;">
+          ‹ Notes
+        </button>
+        <button type="button" class="icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <span class="status-badge" id="saveStatus">Saved</span>
+      </div>
+
+      <div class="glass-pill" id="canvasActions">
+        <button type="button" class="icon-btn" id="insertTimestampBtn" title="Insert Timestamp">⏱ Time</button>
+        <button type="button" class="icon-btn" id="deleteNoteBtn" title="Delete Note" style="color: var(--danger);">Delete</button>
+      </div>
+    </div>
+
+    <div class="canvas-scroll" id="canvasScroll">
+      <!-- View 1: Notes Editor -->
+      <section class="measure" id="homeView" hidden><div class="home-kicker" id="homeDate"></div><h1 class="home-title">Your day, in order.</h1><p class="home-sub">A little space for everything that matters.</p><div class="home-grid"><button class="home-stat" onclick="switchView('plans')"><small>Tasks completed</small><strong id="homeDone"></strong><small id="homeRemaining"></small></button><button class="home-stat" onclick="switchView('notes')"><small>Your notes</small><strong id="homeNotes"></strong><small>Open notebook →</small></button></div><button class="primary-pill-btn" onclick="switchView('assist')">✧ Organize a thought</button><h2 class="home-section">Up next</h2><div id="homeTasks"></div><h2 class="home-section">Coming up</h2><div id="homeEvents"></div><button class="home-link" onclick="switchView('calendar')">Open calendar →</button></section>
+<section class="measure" id="assistView" hidden><div class="home-kicker">Folio Assistant</div><h1 class="home-title">What's on your mind?</h1><p class="home-sub">Write freely. Turn your thoughts into notes or tasks.</p><div class="assist-panel"><label class="capture-label" for="brainInput">Your thoughts</label><textarea id="brainInput" aria-label="Your thoughts" placeholder="Start typing here…"></textarea><div class="assist-actions"><button type="button" id="brainClear" class="quiet-action" hidden>Clear</button><span class="capture-spacer"></span><button class="primary-pill-btn" id="brainRun" disabled>✧ Organize</button></div></div><div class="assist-options"><button type="button" class="option-chip selected" data-mode="organize">Make notes & tasks</button><button type="button" class="option-chip" data-mode="summary">Pick key sentences</button></div><select id="assistMode" hidden aria-label="Assistant action"><option value="organize">Organize thoughts</option><option value="summary">Extract key sentences</option></select><div id="assistExample"><button type="button" class="quiet-action" id="tryExample">Try an example →</button></div><section id="reviewArea" hidden><h2 class="home-section">Review suggestions</h2><div id="brainResult" class="assist-result" aria-live="polite"></div><button id="brainSave" class="primary-pill-btn" hidden>Save selected</button></section><p id="brainNotice" role="status" class="assist-note"></p><details class="assistant-info"><summary>How it works · Offline preview</summary><p>Folio uses simple text rules on this device, not a connected AI model. Nothing is added until you approve it.</p></details></section>
+<section class="measure" id="calendarView" hidden><div class="home-kicker">Your schedule</div><h1 class="home-title">Calendar.</h1><p class="home-sub">Keep track of the things coming up.</p><form class="calendar-row" id="eventForm"><input class="calendar-input" id="eventName" type="text" placeholder="Event name" required aria-label="Event name"><input class="calendar-input" id="eventDate" type="date" required aria-label="Event date"><button class="primary-pill-btn">Add</button></form><div id="eventList"></div><p class="assist-note">Events are stored on this device. Notifications are not enabled.</p></section><div class="measure" id="notesView">
+        <div class="editor-date-stamp">
+          <span id="noteUpdatedLabel">Edited just now</span>
+          <span id="wordCountLabel">0 words</span>
+        </div>
+        <input type="text" class="editor-title-input" id="noteTitleInput" placeholder="Note Title…" />
+        <textarea class="editor-body" id="noteBodyInput" placeholder="Start writing… Highlight text for formatting, or press ⌘K anytime to capture a plan or log."></textarea>
+      </div>
+
+      <!-- View 2: Plans -->
+      <div class="measure" id="plansView" style="display: none;">
+        <div class="plan-header-row">
+          <h1 class="editor-title-input" style="margin-bottom: 0; width: auto;">Tasks</h1>
+          <span class="plan-progress-pill" id="planProgress">0 / 0 done</span>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-label="Plan completion" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="progressFill"></div></div><div class="plan-add-row">
+          <span style="color: var(--accent); font-weight: 700;">+</span>
+          <input type="text" class="plan-add-input" id="newPlanInput" placeholder="Add a plan or action item…" />
+          <button type="button" class="primary-pill-btn" id="addPlanBtn">Add</button>
+        </div>
+
+        <div id="plansListContainer"></div>
+      </div>
+
+      <!-- View 3: Logbook -->
+      <div class="measure" id="logbookView" style="display: none;">
+        <h1 class="editor-title-input" style="margin-bottom: 6px;">Journal</h1>
+        <p style="color: var(--ink-secondary); font-size: 14px; margin-bottom: 24px;">
+          Chronological stream of your day. Use <span class="inline-hashtag">#tags</span> to organize naturally.
+        </p>
+        <div id="logbookStream"></div>
+      </div>
+    </div>
+
+    <!-- Pinned Liquid Glass Logbook Composer -->
+    <div class="log-composer-wrap" id="logComposerWrap" style="display: none;">
+      <div class="log-composer">
+        <input type="text" id="logComposerInput" placeholder="Log a thought or milestone… (#tag)" />
+        <button type="button" class="primary-pill-btn" id="sendLogBtn">Log</button>
+      </div>
+    </div>
+  </main>
+<nav class="mobile-dock" aria-label="Workspace"><button data-dock="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-8h6v8"/></svg>Today</button><button data-dock="assist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>Assistant</button><button type="button" data-dock="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6m-6 4h6"/></svg>Notes</button><button type="button" data-dock="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg>Tasks</button><button type="button" data-dock="logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Journal</button><button type="button" data-dock="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>Calendar</button></nav>
+</div>
+
+<!-- Contextual Selection Pill -->
+<div class="selection-pill" id="selectionPill">
+  <button type="button" class="sel-btn" data-wrap="**">Bold</button>
+  <button type="button" class="sel-btn" data-wrap="*">Italic</button>
+  <button type="button" class="sel-btn" data-prefix="- [ ] ">Checklist</button>
+  <button type="button" class="sel-btn" data-prefix="> ">Quote</button>
+</div>
+
+<!-- Cmd+K Command Palette -->
+<div class="modal-backdrop" id="cmdBackdrop">
+  <div class="cmd-modal" role="dialog" aria-modal="true">
+    <div class="cmd-input-row">
+      <span style="color: var(--ink-tertiary); font-size: 17px;">⌘</span>
+      <input type="text" class="cmd-input" id="cmdInput" placeholder="Search or type > note, [] plan, @ log…" autocomplete="off" />
+      <span class="cmd-mode-badge" id="cmdModeBadge">Search</span>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+    <div class="cmd-hints">
+      <span><strong>&gt;</strong> Note</span>
+      <span><strong>[]</strong> Plan</span>
+      <span><strong>@</strong> Log</span>
+      <span><strong>Esc</strong> Close</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'folio_apple_ui_v3';
+
+  const defaultState = {
+    theme: 'light',
+    activeView: 'notes',
+    activeFolder: 'all',
+    selectedNoteId: 'n1',
+    notes: [
+      {
+        id: 'n1',
+        folder: 'Design',
+        title: 'Apple UI Design Principles',
+        body: 'Clarity, Deference, and Depth.\n\n1. The content layer stays calm, opaque, and high-contrast so reading never causes eye strain.\n2. Navigation and toolbars float on translucent Liquid Glass above the content.\n3. Responsive Master-Detail flow prevents narrow mobile screens from ever squishing columns.\n\nHighlight any text in this note to reveal the floating formatting pill.',
+        updatedAt: 'Today, 11:13 PM'
+      },
+      {
+        id: 'n2',
+        folder: 'Personal',
+        title: 'Creative Direction & Reel Workflow',
+        body: 'Clean minimalist edits win attention:\n- Smooth color-graded background with restrained LUTs\n- Consistent anchored typography\n- Intentional sound design without visual noise',
+        updatedAt: 'Yesterday'
+      }
+    ],
+    plans: [
+      { id: 'p1', text: 'Take a movement break', tag: 'Health', done: true },
+      { id: 'p2', text: 'Test Apple Bento sidebar & mobile Master-Detail flow', tag: 'Design', done: false },
+      { id: 'p3', text: 'Review neuroscience notes before sleep', tag: 'Study', done: false }
+    ],
+    logs: [
+      { id: 'l1', time: '11:13 PM', date: 'Today', text: 'Upgraded Folio with Apple Smart Bento tiles & interactive persistence #ui #design' },
+      { id: 'l2', time: '07:45 PM', date: 'Today', text: 'Took a break and went for a walk #daily' }
+    ]
+  };
+
+  let memoryStorage = null;
+  function loadState() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {
+      // Fallback to in-memory state if storage is restricted
+    }
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      memoryStorage = JSON.stringify(state);
+      document.getElementById('saveStatus').textContent='Session only';
+      updateCounts(); return;
+    }
+    const status = document.getElementById('saveStatus');
+    if (status) {
+      status.textContent = 'Saving…';
+      clearTimeout(window._saveTimer);
+      window._saveTimer = setTimeout(() => {
+        status.textContent = 'Saved';
+      }, 280);
+    }
+    updateCounts();
+  }
+
+  const appShell = document.getElementById('appShell');
+  const sidebar = document.getElementById('sidebar');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const listPane = document.getElementById('listPane');
+  const notesList = document.getElementById('notesList');
+  const noteTitleInput = document.getElementById('noteTitleInput');
+  const noteBodyInput = document.getElementById('noteBodyInput');
+  const notesView = document.getElementById('notesView');
+  const plansView = document.getElementById('plansView');
+  const logbookView = document.getElementById('logbookView');
+  const logComposerWrap = document.getElementById('logComposerWrap');
+  const canvasActions = document.getElementById('canvasActions');
+  const mobileBackBtn = document.getElementById('mobileBackBtn');
+
+  function isMobile() {
+    return window.innerWidth <= 860;
+  }
+
+  function openMobileDrawer() {
+    sidebar.classList.add('mobile-open');
+    drawerBackdrop.classList.add('open');
+  }
+
+  function closeMobileDrawer() {
+    sidebar.classList.remove('mobile-open');
+    drawerBackdrop.classList.remove('open');
+  }
+
+  drawerBackdrop.addEventListener('click', closeMobileDrawer);
+  document.getElementById('mobileMenuFromListBtn').addEventListener('click', openMobileDrawer);
+
+  mobileBackBtn.addEventListener('click', () => {
+    appShell.classList.remove('mobile-detail-open');
+  });
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+  }
+  applyTheme();
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveState();
+  });
+
+  function updateCounts() {
+    document.getElementById('notesCount').textContent = state.notes.length;
+    document.getElementById('plansCount').textContent = state.plans.filter(p => !p.done).length;
+    document.getElementById('logsCount').textContent = state.logs.length;
+  }
+
+  // View Switching
+  function switchView(view) {
+    state.activeView = view;
+    ['home','assist','calendar'].forEach(k=>document.getElementById(k+'View').hidden=k!==view);
+    if(view==='home')renderHome(); if(view==='calendar')renderEvents();
+    document.querySelectorAll("[data-dock]").forEach(b=>{b.classList.toggle("active",b.dataset.dock===view);b.setAttribute("aria-current",b.dataset.dock===view?"page":"false")});
+    closeMobileDrawer();
+
+    document.querySelectorAll('.smart-tile[data-view]').forEach(el => {
+      el.classList.toggle('active', el.dataset.view === view);
+    });
+
+    appShell.classList.toggle('notes-mode', view === 'notes');
+    notesView.style.display = view === 'notes' ? 'block' : 'none';
+    plansView.style.display = view === 'plans' ? 'block' : 'none';
+    logbookView.style.display = view === 'logbook' ? 'block' : 'none';
+    logComposerWrap.style.display = view === 'logbook' ? 'flex' : 'none';
+    canvasActions.style.display = view === 'notes' ? 'inline-flex' : 'none';
+    mobileBackBtn.style.display = (view === 'notes' && isMobile()) ? 'inline-flex' : 'none';
+
+    if (view === 'notes') {
+      listPane.classList.remove('hidden');
+      renderNotesList();
+      loadSelectedNote();
+    } else {
+      listPane.classList.add('hidden');
+      appShell.classList.remove('mobile-detail-open');
+      if (view === 'plans') renderPlans();
+      if (view === 'logbook') renderLogbook();
+    }
+    saveState();
+  }
+
+  document.querySelectorAll('.smart-tile[data-view]').forEach(tile => {
+    tile.addEventListener('click', () => {
+      if (tile.dataset.view === 'notes' && isMobile()) {
+        appShell.classList.remove('mobile-detail-open');
+      }
+      switchView(tile.dataset.view);
+    });
+  });
+
+  document.getElementById('newNoteTile').addEventListener('click', () => {
+    createNote('', '');
+    if (isMobile()) appShell.classList.add('mobile-detail-open');
+  });
+
+  // Folder Filtering
+  document.querySelectorAll('#folderGroup .group-row').forEach(row => {
+    row.addEventListener('click', () => {
+      state.activeFolder = row.dataset.folder;
+      document.querySelectorAll('#folderGroup .group-row').forEach(r => r.classList.remove('active'));
+      row.classList.add('active');
+      document.getElementById('listPaneTitle').textContent =
+        state.activeFolder === 'all' ? 'Notes' : state.activeFolder;
+      if (isMobile()) appShell.classList.remove('mobile-detail-open');
+      switchView('notes');
+    });
+  });
+
+  // Notes Logic
+  function getFilteredNotes() {
+    if (!state.activeFolder || state.activeFolder === 'all') return state.notes;
+    return state.notes.filter(n => n.folder === state.activeFolder);
+  }
+
+  function renderNotesList() {
+    notesList.innerHTML = '';
+    const visibleNotes = getFilteredNotes();
+    document.getElementById("listSummary").textContent = visibleNotes.length + (visibleNotes.length===1?" note":" notes") + " · Your workspace";
+
+    if (visibleNotes.length === 0) {
+      notesList.innerHTML = '<div style="padding: 24px 14px; color: var(--ink-tertiary); font-size: 14px;">No notes in this collection yet. Tap + New to create one.</div>';
+      return;
+    }
+
+    visibleNotes.forEach(note => {
+      const card = document.createElement('div');
+      card.className = 'list-card' + (note.id === state.selectedNoteId ? ' selected' : '');
+      const preview = note.body.replace(/\n+/g, ' ').trim() || 'No additional text';
+      card.innerHTML =
+        '<div class="list-card-title">' + escapeHtml(note.title || 'Untitled Note') + '</div>' +
+        '<div class="list-card-meta">' +
+          '<span class="list-card-time">' + escapeHtml(note.updatedAt) + '</span>' +
+          '<span class="list-card-preview">' + escapeHtml(preview) + '</span>' +
+        '</div>';
+      card.addEventListener('click', () => {
+        state.selectedNoteId = note.id;
+        renderNotesList();
+        loadSelectedNote();
+        if (isMobile()) {
+          appShell.classList.add('mobile-detail-open');
+        }
+      });
+      notesList.appendChild(card);
+    });
+  }
+
+  function loadSelectedNote() {
+    let note = getFilteredNotes().find(n => n.id === state.selectedNoteId);
+    if (!note && getFilteredNotes().length > 0) {
+      note = getFilteredNotes()[0];
+      state.selectedNoteId = note.id;
+    }
+    if (!note) {
+      noteTitleInput.value = ''; noteBodyInput.value = ''; state.selectedNoteId = null; updateWordCount();
+      return;
+    }
+    noteTitleInput.value = note.title;
+    noteBodyInput.value = note.body;
+    document.getElementById('noteUpdatedLabel').textContent = note.updatedAt;
+    updateWordCount();
+  }
+
+  function updateWordCount() {
+    const words = noteBodyInput.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('wordCountLabel').textContent = words + (words === 1 ? ' word' : ' words');
+  }
+
+  function createNote(title, body) {
+    const newNote = {
+      id: 'n' + Date.now(),
+      folder: state.activeFolder === 'all' ? 'Personal' : state.activeFolder,
+      title: title || '',
+      body: body || '',
+      updatedAt: formatTimeNow()
+    };
+    state.notes.unshift(newNote);
+    state.selectedNoteId = newNote.id;
+    switchView('notes');
+    if (isMobile()) appShell.classList.add('mobile-detail-open');
+    if (!title) noteTitleInput.focus();
+    else noteBodyInput.focus();
+    saveState();
+  }
+
+  noteTitleInput.addEventListener('input', () => {
+    const note = state.notes.find(n => n.id === state.selectedNoteId);
+    if (note) {
+      note.title = noteTitleInput.value;
+      note.updatedAt = formatTimeNow();
+      renderNotesList();
+      saveState();
+    }
+  });
+
+  noteTitleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      noteBodyInput.focus();
+    }
+  });
+
+  noteBodyInput.addEventListener('input', () => {
+    const note = state.notes.find(n => n.id === state.selectedNoteId);
+    if (note) {
+      note.body = noteBodyInput.value;
+      note.updatedAt = formatTimeNow();
+      updateWordCount();
+      renderNotesList();
+      saveState();
+    }
+  });
+
+  document.getElementById('newNoteBtn').addEventListener('click', () => createNote('', ''));
+
+  document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+    if (!state.selectedNoteId || !confirm('Delete this note?')) return;
+    if (state.notes.length <= 1) {
+      noteTitleInput.value = '';
+      noteBodyInput.value = '';
+      state.notes[0].title = '';
+      state.notes[0].body = '';
+      renderNotesList();
+      saveState();
+      return;
+    }
+    state.notes = state.notes.filter(n => n.id !== state.selectedNoteId);
+    state.selectedNoteId = state.notes[0].id;
+    renderNotesList();
+    loadSelectedNote();
+    if (isMobile()) appShell.classList.remove('mobile-detail-open');
+    saveState();
+  });
+
+  document.getElementById('insertTimestampBtn').addEventListener('click', insertTimestamp);
+
+  function insertTimestamp() {
+    if (state.activeView !== 'notes') return;
+    const stamp = '[' + formatTimeNow() + '] ';
+    const start = noteBodyInput.selectionStart || 0;
+    const end = noteBodyInput.selectionEnd || 0;
+    const val = noteBodyInput.value;
+    noteBodyInput.value = val.slice(0, start) + stamp + val.slice(end);
+    noteBodyInput.selectionStart = noteBodyInput.selectionEnd = start + stamp.length;
+    noteBodyInput.dispatchEvent(new Event('input'));
+    noteBodyInput.focus();
+  }
+
+  // Plans Logic
+  function renderPlans() {
+    const container = document.getElementById('plansListContainer');
+    container.innerHTML = '';
+    const doneCount = state.plans.filter(p => p.done).length;
+    document.getElementById('planProgress').textContent = doneCount + ' / ' + state.plans.length + ' done';
+
+    const percent = state.plans.length ? Math.round(doneCount/state.plans.length*100) : 0;
+    document.getElementById("progressFill").style.width=percent+"%";
+    document.querySelector(".progress-track").setAttribute("aria-valuenow",percent);
+    state.plans.forEach(plan => {
+      const row = document.createElement('div');
+      row.className = 'task-item' + (plan.done ? ' done' : '');
+      row.innerHTML =
+        '<div class="task-checkbox">' + (plan.done ? '✓' : '') + '</div>' +
+        '<div class="task-text">' + escapeHtml(plan.text) + '</div>' +
+        '<span class="task-tag">' + escapeHtml(plan.tag || 'Today') + '</span>';
+      row.querySelector('.task-checkbox').addEventListener('click', () => {
+        plan.done = !plan.done;
+        renderPlans();
+        saveState();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function addPlan(text, tag) {
+    if (!text || !text.trim()) return;
+    state.plans.unshift({ id: 'p' + Date.now(), text: text.trim(), tag: tag || 'Today', done: false });
+    if (state.activeView === 'plans') renderPlans();
+    saveState();
+  }
+
+  const newPlanInput = document.getElementById('newPlanInput');
+  newPlanInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      addPlan(newPlanInput.value);
+      newPlanInput.value = '';
+    }
+  });
+  document.getElementById('addPlanBtn').addEventListener('click', () => {
+    addPlan(newPlanInput.value);
+    newPlanInput.value = '';
+  });
+
+  // Logbook Logic
+  function renderLogbook() {
+    const stream = document.getElementById('logbookStream');
+    stream.innerHTML = '';
+    const groups = {};
+    state.logs.forEach(entry => {
+      if (!groups[entry.date]) groups[entry.date] = [];
+      groups[entry.date].push(entry);
+    });
+
+    Object.keys(groups).forEach(dateLabel => {
+      const groupEl = document.createElement('div');
+      groupEl.className = 'log-day-group';
+      groupEl.innerHTML = '<div class="log-day-label">' + escapeHtml(dateLabel) + '</div>';
+
+      groups[dateLabel].forEach(entry => {
+        const formattedText = escapeHtml(entry.text).replace(
+          /(#[a-zA-Z0-9_-]+)/g,
+          '<span class="inline-hashtag">$1</span>'
+        );
+        const row = document.createElement('div');
+        row.className = 'log-entry';
+        row.innerHTML =
+          '<div class="log-time">' + escapeHtml(entry.time) + '</div>' +
+          '<div class="log-content">' + formattedText + '</div>';
+        groupEl.appendChild(row);
+      });
+
+      stream.appendChild(groupEl);
+    });
+  }
+
+  function addLogEntry(text) {
+    if (!text || !text.trim()) return;
+    state.logs.unshift({
+      id: 'l' + Date.now(),
+      time: formatTimeNow(),
+      date: 'Today',
+      text: text.trim()
+    });
+    if (state.activeView === 'logbook') renderLogbook();
+    saveState();
+  }
+
+  const logComposerInput = document.getElementById('logComposerInput');
+  document.getElementById('sendLogBtn').addEventListener('click', () => {
+    addLogEntry(logComposerInput.value);
+    logComposerInput.value = '';
+  });
+
+  logComposerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      addLogEntry(logComposerInput.value);
+      logComposerInput.value = '';
+    }
+  });
+
+  // Contextual Formatting Pill
+  const selectionPill = document.getElementById('selectionPill');
+  noteBodyInput.addEventListener('mouseup', handleTextSelection);
+  noteBodyInput.addEventListener('keyup', handleTextSelection);
+
+  function handleTextSelection(e) {
+    const start = noteBodyInput.selectionStart;
+    const end = noteBodyInput.selectionEnd;
+    if (end - start > 0 && e.clientX) {
+      selectionPill.style.display = 'inline-flex';
+      selectionPill.style.left = Math.min(window.innerWidth - 240, Math.max(16, e.clientX - 90)) + 'px';
+      selectionPill.style.top = Math.max(16, e.clientY - 48) + 'px';
+    } else if (end - start === 0) {
+      selectionPill.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('mousedown', (e) => {
+    if (!selectionPill.contains(e.target) && e.target !== noteBodyInput) {
+      selectionPill.style.display = 'none';
+    }
+  });
+
+  selectionPill.querySelectorAll('.sel-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const start = noteBodyInput.selectionStart;
+      const end = noteBodyInput.selectionEnd;
+      const selected = noteBodyInput.value.slice(start, end);
+      let replacement = selected;
+      if (btn.dataset.wrap) replacement = btn.dataset.wrap + selected + btn.dataset.wrap;
+      else if (btn.dataset.prefix) replacement = btn.dataset.prefix + selected;
+      noteBodyInput.value = noteBodyInput.value.slice(0, start) + replacement + noteBodyInput.value.slice(end);
+      noteBodyInput.dispatchEvent(new Event('input'));
+      selectionPill.style.display = 'none';
+      noteBodyInput.focus();
+    });
+  });
+
+  // Cmd+K Command Palette
+  const cmdBackdrop = document.getElementById('cmdBackdrop');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdModeBadge = document.getElementById('cmdModeBadge');
+  const cmdResults = document.getElementById('cmdResults');
+
+  function openCmdPalette(prefill) {
+    closeMobileDrawer();
+    cmdBackdrop.classList.add('open');
+    cmdInput.value = prefill || '';
+    cmdInput.focus();
+    renderCmdResults();
+  }
+
+  function closeCmdPalette() {
+    cmdBackdrop.classList.remove('open');
+  }
+
+  document.getElementById('openCmdBtn').addEventListener('click', () => openCmdPalette(''));
+  document.getElementById('quickLogShortcutBtn').addEventListener('click', () => openCmdPalette('@ '));
+
+  cmdBackdrop.addEventListener('click', (e) => {
+    if (e.target === cmdBackdrop) closeCmdPalette();
+  });
+
+  cmdInput.addEventListener('input', renderCmdResults);
+
+  function renderCmdResults() {
+    const trimmed = cmdInput.value.trim();
+    cmdResults.innerHTML = '';
+
+    if (trimmed.startsWith('>')) {
+      cmdModeBadge.textContent = 'Create Note';
+      const title = trimmed.slice(1).trim() || 'Untitled Note';
+      addCmdRow('Create Note: "' + title + '"', 'Tap or Enter', () => { createNote(title, ''); closeCmdPalette(); });
+      return;
+    }
+
+    if (trimmed.startsWith('[]')) {
+      cmdModeBadge.textContent = 'Add Plan';
+      const task = trimmed.slice(2).trim() || 'New task';
+      addCmdRow('Add Plan: "' + task + '"', 'Tap or Enter', () => { addPlan(task); closeCmdPalette(); });
+      return;
+    }
+
+    if (trimmed.startsWith('@')) {
+      cmdModeBadge.textContent = 'Append Log';
+      const entry = trimmed.slice(1).trim() || 'Quick log entry';
+      addCmdRow('Log Entry: "' + entry + '"', formatTimeNow(), () => { addLogEntry(entry); closeCmdPalette(); });
+      return;
+    }
+
+    cmdModeBadge.textContent = 'Search';
+    const q = trimmed.toLowerCase();
+
+    if (!q) {
+      addCmdRow('New Note', '⌘N', () => { createNote('', ''); closeCmdPalette(); });
+      addCmdRow('Switch to Tasks', '⌘2', () => { switchView('plans'); closeCmdPalette(); });
+      addCmdRow('Switch to Logbook', '⌘3', () => { switchView('logbook'); closeCmdPalette(); });
+    }
+
+    state.notes.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q)).forEach(n => {
+      addCmdRow('✎ ' + (n.title || 'Untitled Note'), 'Note', () => {
+        state.activeFolder = 'all';
+        document.querySelectorAll('#folderGroup .group-row').forEach(r=>r.classList.toggle('active',r.dataset.folder==='all'));
+        document.getElementById('listPaneTitle').textContent='Notes';
+        state.selectedNoteId = n.id;
+        switchView('notes');
+        if (isMobile()) appShell.classList.add('mobile-detail-open');
+        closeCmdPalette();
+      });
+    });
+
+    state.plans.filter(p => p.text.toLowerCase().includes(q)).forEach(p => {
+      addCmdRow((p.done ? '✓ ' : '○ ') + p.text, 'Plan', () => { switchView('plans'); closeCmdPalette(); });
+    });
+
+    state.logs.filter(l => l.text.toLowerCase().includes(q)).forEach(l => {
+      addCmdRow('◷ ' + l.text, l.date + ' · ' + l.time, () => { switchView('logbook'); closeCmdPalette(); });
+    });
+  }
+
+  function addCmdRow(label, sub, onSelect) {
+    const row = document.createElement('div');
+    row.className = 'cmd-row';
+    if (cmdResults.children.length === 0) row.classList.add('active');
+    row.innerHTML = '<span>' + escapeHtml(label) + '</span><span class="cmd-sub">' + escapeHtml(sub) + '</span>';
+    row.addEventListener('click', onSelect);
+    cmdResults.appendChild(row);
+  }
+
+  cmdInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const active = cmdResults.querySelector('.cmd-row.active') || cmdResults.querySelector('.cmd-row');
+      if (active) active.click();
+    } else if (e.key === 'Escape') {
+      closeCmdPalette();
+    }
+  });
+
+  // Sidebar Toggle
+  function toggleSidebar() {
+    if (isMobile()) {
+      sidebar.classList.contains('mobile-open') ? closeMobileDrawer() : openMobileDrawer();
+    } else {
+      sidebar.classList.toggle('collapsed');
+      if (state.activeView === 'notes') listPane.classList.toggle('hidden');
+    }
+  }
+  document.getElementById('toggleSidebarBtn').addEventListener('click', toggleSidebar);
+
+  // Global Shortcuts
+  document.addEventListener('keydown', (e) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      cmdBackdrop.classList.contains('open') ? closeCmdPalette() : openCmdPalette('');
+    } else if (mod && e.key.toLowerCase() === 'n') {
+      e.preventDefault();
+      createNote('', '');
+    } else if (mod && e.key === '1') {
+      e.preventDefault();
+      switchView('notes');
+    } else if (mod && e.key === '2') {
+      e.preventDefault();
+      switchView('plans');
+    } else if (mod && e.key === '3') {
+      e.preventDefault();
+      switchView('logbook');
+    } else if (mod && e.key === '\\') {
+      e.preventDefault();
+      toggleSidebar();
+    } else if (e.key === 'Escape') {
+      closeCmdPalette();
+      closeMobileDrawer();
+      selectionPill.style.display = 'none';
+    }
+  });
+
+  function formatTimeNow() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  document.querySelectorAll('[data-dock]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.dock==='search')openCmdPalette('');else{appShell.classList.remove('mobile-detail-open');switchView(b.dataset.dock)}}));
+  document.querySelectorAll('.smart-tile,.group-row').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})});
+  cmdInput.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=[...cmdResults.children];if(!rows.length)return;const i=rows.findIndex(r=>r.classList.contains('active'));rows.forEach(r=>r.classList.remove('active'));const next=rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length];next.classList.add('active');next.scrollIntoView({block:'nearest'})});
+
+  state.events = Array.isArray(state.events) ? state.events : [];
+  function localDay(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  document.getElementById('eventDate').value=localDay();
+  function renderHome(){document.getElementById('homeDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});document.getElementById('homeDone').textContent=state.plans.filter(p=>p.done).length+' / '+state.plans.length;document.getElementById('homeRemaining').textContent=state.plans.filter(p=>!p.done).length+' remaining';document.getElementById('homeNotes').textContent=state.notes.length;const list=document.getElementById('homeTasks');list.replaceChildren();state.plans.filter(p=>!p.done).slice(0,4).forEach(p=>{const row=document.createElement('label');row.className='home-task';const c=document.createElement('input');c.type='checkbox';c.onchange=()=>{p.done=c.checked;saveState();renderHome()};row.append(c,document.createTextNode(p.text));list.append(row)});if(!list.children.length)list.textContent='Nothing pending. Enjoy the space.';const e=document.getElementById('homeEvents');e.replaceChildren();state.events.filter(x=>x.date>=localDay()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x=>{const r=document.createElement('div');r.className='home-task';r.textContent=x.date+' · '+x.name;e.append(r)});if(!e.children.length)e.textContent='No upcoming events.'}
+  function renderEvents(){const el=document.getElementById('eventList');el.replaceChildren();[...state.events].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{const row=document.createElement('div');row.className='home-task';const label=document.createElement('span');label.style.flex='1';label.textContent=x.date+' · '+x.name;const b=document.createElement('button');b.className='home-link';b.textContent='Remove';b.onclick=()=>{state.events=state.events.filter(y=>y.id!==x.id);saveState();renderEvents()};row.append(label,b);el.append(row)});if(!el.children.length)el.textContent='No events yet.'}
+  document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('eventName'),d=document.getElementById('eventDate');if(!n.value.trim())return;state.events.push({id:Date.now(),name:n.value.trim(),date:d.value});n.value='';saveState();renderEvents()};
+  let suggestions=[];const brain=document.getElementById('brainInput'),result=document.getElementById('brainResult'),brainSave=document.getElementById('brainSave');
+  const review=document.getElementById('reviewArea'), run=document.getElementById('brainRun'), clear=document.getElementById('brainClear'), notice=document.getElementById('brainNotice'), modeSelect=document.getElementById('assistMode');
+  function resetReview(){suggestions=[];result.replaceChildren();review.hidden=true;brainSave.hidden=true;run.disabled=!brain.value.trim();clear.hidden=!brain.value;notice.textContent='';}
+  brain.oninput=resetReview;clear.onclick=()=>{brain.value='';resetReview();brain.focus()};
+  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mode===modeSelect.value));b.onclick=()=>{modeSelect.value=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(c=>{c.classList.toggle('selected',c===b);c.setAttribute('aria-pressed',String(c===b))});resetReview()}});
+  document.getElementById('tryExample').onclick=()=>{if(brain.value.trim())return;brain.value='Buy a notebook tomorrow. Finish my assignment. Idea: start a new project.';resetReview();brain.focus()};
+  function updateSave(){const n=suggestions.filter(x=>!x.skip).length;brainSave.disabled=!n;brainSave.textContent='Save '+n+(n===1?' item':' items')}
+  run.onclick=()=>{const lines=brain.value.trim().split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;suggestions=modeSelect.value==='summary'?[{kind:'Note',text:lines.slice(0,3).join(' ')}]:lines.map(x=>({kind:/^(buy|finish|call|send|study|review|complete|book|pay|remember to|need to|i need to|i have to|submit|prepare)\b/i.test(x)?'Task':'Note',text:x}));result.replaceChildren();suggestions.forEach(x=>{const row=document.createElement('label');row.className='home-task';const c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=()=>{x.skip=!c.checked;updateSave()};const copy=document.createElement('span');copy.className='suggestion-copy';const type=document.createElement('span');type.className='suggestion-type';type.textContent=x.kind;copy.append(type,document.createTextNode(x.text));row.append(c,copy);result.append(row)});review.hidden=false;brainSave.hidden=false;updateSave();review.scrollIntoView({block:'nearest'});};
+  brainSave.onclick=()=>{const selected=suggestions.filter(x=>!x.skip);if(!selected.length)return;selected.forEach((x,i)=>{if(x.kind==='Task')state.plans.unshift({id:'p'+Date.now()+'-'+i,text:x.text,tag:'Inbox',done:false});else state.notes.unshift({id:'n'+Date.now()+'-'+i,folder:'Personal',title:x.text.slice(0,55),body:x.text,updatedAt:formatTimeNow()})});saveState();brain.value='';resetReview();notice.textContent='Added '+selected.length+' item(s) to your notes and tasks.'};
+
+  updateCounts();
+  switchView('home');
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
