@@ -985,6 +985,15 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
 
 .home-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-secondary);margin-bottom:12px}.home-title{font-size:clamp(36px,6vw,58px);letter-spacing:-.065em;line-height:1.05;margin-bottom:12px}.home-sub{color:var(--ink-secondary);line-height:1.6;margin-bottom:28px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}.home-stat,.assist-panel{background:var(--bg-grouped);border:1px solid var(--border-hairline);border-radius:20px;padding:20px}.home-stat strong{display:block;font-size:32px;letter-spacing:-.05em;margin:8px 0}.home-stat small{color:var(--ink-secondary)}.home-stat button,.home-link{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;text-align:left}.home-section{font-size:20px;letter-spacing:-.03em;margin:26px 0 12px}.home-task{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border-hairline);font-size:15px}.home-task input{width:20px;height:20px;accent-color:var(--accent)}.assist-panel textarea{width:100%;min-height:130px;resize:vertical;border:0;background:transparent;color:var(--ink-primary);font:inherit;line-height:1.6;outline:none}.assist-panel:focus-within{border-color:var(--accent)}.assist-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.assist-actions select,.calendar-input{font:inherit;color:var(--ink-primary);background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:10px;padding:10px;min-width:0}.assist-result{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}.assist-result:empty{display:none}.calendar-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.calendar-row input[type=text]{flex:1;min-width:130px}.home-link{padding:10px 0}.home-stat{cursor:pointer;text-align:left;color:var(--ink-primary);font:inherit}.home-stat:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.assist-note{font-size:12px;color:var(--ink-secondary);margin-top:12px;line-height:1.5}@media(max-width:860px){.home-grid{gap:8px}.home-stat{padding:15px}.home-title{font-size:42px}.mobile-dock{width:calc(100% - 20px);max-width:440px}.mobile-dock button{font-size:10px}.mobile-dock svg{width:19px;height:19px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}.assist-panel{background:var(--bg-card);padding:16px;border-radius:18px;box-shadow:0 3px 18px #00000008}.capture-label{display:block;font-size:12px;font-weight:600;color:var(--ink-secondary);margin-bottom:10px}.assist-panel textarea{min-height:110px;resize:none;font-size:17px;line-height:1.6}.assist-panel textarea::placeholder{color:var(--ink-secondary)}.assist-actions{border-top:1px solid var(--border-hairline);padding-top:10px}.capture-spacer{flex:1}.quiet-action,.option-chip{font:inherit;font-size:13px;color:var(--accent);background:transparent;border:0;min-height:44px;cursor:pointer}.option-chip{border:1px solid var(--border-hairline);border-radius:12px;padding:8px 12px;color:var(--ink-secondary)}.option-chip.selected{background:var(--accent-soft);color:var(--accent);border-color:transparent}.assist-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.assistant-info{margin-top:20px;color:var(--ink-secondary);font-size:12px;line-height:1.6}.assistant-info summary{cursor:pointer;padding:8px 0}.primary-pill-btn{min-height:44px}.primary-pill-btn:disabled{opacity:.45;cursor:default}.suggestion-type{font-size:12px;color:var(--accent);display:block}.suggestion-copy{flex:1;min-width:0}.assist-result .home-task{align-items:flex-start}.assist-result .home-task input{flex-shrink:0}.assist-result{margin-bottom:14px}#assistView .home-title{font-size:clamp(30px,5vw,46px);letter-spacing:-.045em}#assistView .home-sub{margin-bottom:20px}.mobile-dock button{min-height:48px}.mobile-dock button:active,.primary-pill-btn:active{transform:scale(.97)}@media(max-width:860px){.canvas-scroll{padding:78px 20px 135px}.mobile-dock{gap:1px}.mobile-dock button{min-width:0}.assist-panel{padding:14px}.home-title{letter-spacing:-.045em}}
+
+/* Keep the scroll viewport bounded and content at its natural height. */
+html,body{height:100%;min-height:0}
+.app-shell{height:100vh;height:100dvh;min-height:0}
+.canvas-pane,.list-pane{min-height:0}
+.canvas-scroll{display:block;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;scroll-padding-bottom:140px}
+.canvas-scroll>.measure{margin-inline:auto;min-width:0;height:auto;overflow-wrap:anywhere}
+.list-scroll{min-height:0;touch-action:pan-y}
+@media(max-width:860px){.canvas-scroll{padding-bottom:calc(145px + env(safe-area-inset-bottom,0px))}.canvas-scroll:has(#logbookView:not([style*="display: none"])) {padding-bottom:calc(225px + env(safe-area-inset-bottom,0px))}.list-scroll{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -1123,7 +1132,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
         <button type="button" class="icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
-        <span class="status-badge" id="saveStatus">Saved</span>
+        <span class="status-badge" id="saveStatus" role="status">Saved</span>
       </div>
 
       <div class="glass-pill" id="canvasActions">
@@ -1247,7 +1256,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   function loadState() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) { const parsed=JSON.parse(raw); if(parsed && typeof parsed==='object' && !Array.isArray(parsed)) return {...JSON.parse(JSON.stringify(defaultState)),...parsed,notes:Array.isArray(parsed.notes)?parsed.notes.filter(n=>n && typeof n.body==='string' && typeof n.title==='string'):[],plans:Array.isArray(parsed.plans)?parsed.plans.filter(n=>n && typeof n.text==='string'):[],logs:Array.isArray(parsed.logs)?parsed.logs.filter(n=>n && typeof n.text==='string'):[]}; }
     } catch (err) {
       // Fallback to in-memory state if storage is restricted
     }
@@ -1260,7 +1269,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
-      memoryStorage = JSON.stringify(state);
+      clearTimeout(window._saveTimer); memoryStorage = JSON.stringify(state);
       document.getElementById('saveStatus').textContent='Session only';
       updateCounts(); return;
     }
@@ -1350,8 +1359,8 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
 
     if (view === 'notes') {
       listPane.classList.remove('hidden');
-      renderNotesList();
       loadSelectedNote();
+      renderNotesList();
     } else {
       listPane.classList.add('hidden');
       appShell.classList.remove('mobile-detail-open');
@@ -1414,7 +1423,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
           '<span class="list-card-time">' + escapeHtml(note.updatedAt) + '</span>' +
           '<span class="list-card-preview">' + escapeHtml(preview) + '</span>' +
         '</div>';
-      card.addEventListener('click', () => {
+      card.tabIndex=0; card.setAttribute('role','button'); card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}}); card.addEventListener('click', () => {
         state.selectedNoteId = note.id;
         renderNotesList();
         loadSelectedNote();
@@ -1433,10 +1442,10 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
       state.selectedNoteId = note.id;
     }
     if (!note) {
-      noteTitleInput.value = ''; noteBodyInput.value = ''; state.selectedNoteId = null; updateWordCount();
+      noteTitleInput.value = ''; noteBodyInput.value = ''; state.selectedNoteId = null; noteTitleInput.disabled=true; noteBodyInput.disabled=true; document.getElementById('noteUpdatedLabel').textContent='Create a note to begin'; updateWordCount();
       return;
     }
-    noteTitleInput.value = note.title;
+    noteTitleInput.disabled=false; noteBodyInput.disabled=false; noteTitleInput.value = note.title;
     noteBodyInput.value = note.body;
     document.getElementById('noteUpdatedLabel').textContent = note.updatedAt;
     updateWordCount();
@@ -1449,7 +1458,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
 
   function createNote(title, body) {
     const newNote = {
-      id: 'n' + Date.now(),
+      id: 'n' + uniqueId(),
       folder: state.activeFolder === 'all' ? 'Personal' : state.activeFolder,
       title: title || '',
       body: body || '',
@@ -1468,7 +1477,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
     const note = state.notes.find(n => n.id === state.selectedNoteId);
     if (note) {
       note.title = noteTitleInput.value;
-      note.updatedAt = formatTimeNow();
+      note.updatedAt = formatTimeNow(); document.getElementById("noteUpdatedLabel").textContent=note.updatedAt;
       renderNotesList();
       saveState();
     }
@@ -1485,7 +1494,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
     const note = state.notes.find(n => n.id === state.selectedNoteId);
     if (note) {
       note.body = noteBodyInput.value;
-      note.updatedAt = formatTimeNow();
+      note.updatedAt = formatTimeNow(); document.getElementById("noteUpdatedLabel").textContent=note.updatedAt;
       updateWordCount();
       renderNotesList();
       saveState();
@@ -1496,19 +1505,10 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
 
   document.getElementById('deleteNoteBtn').addEventListener('click', () => {
     if (!state.selectedNoteId || !confirm('Delete this note?')) return;
-    if (state.notes.length <= 1) {
-      noteTitleInput.value = '';
-      noteBodyInput.value = '';
-      state.notes[0].title = '';
-      state.notes[0].body = '';
-      renderNotesList();
-      saveState();
-      return;
-    }
     state.notes = state.notes.filter(n => n.id !== state.selectedNoteId);
-    state.selectedNoteId = state.notes[0].id;
-    renderNotesList();
+    state.selectedNoteId = null;
     loadSelectedNote();
+    renderNotesList();
     if (isMobile()) appShell.classList.remove('mobile-detail-open');
     saveState();
   });
@@ -1516,7 +1516,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   document.getElementById('insertTimestampBtn').addEventListener('click', insertTimestamp);
 
   function insertTimestamp() {
-    if (state.activeView !== 'notes') return;
+    if (state.activeView !== 'notes' || !state.selectedNoteId) return;
     const stamp = '[' + formatTimeNow() + '] ';
     const start = noteBodyInput.selectionStart || 0;
     const end = noteBodyInput.selectionEnd || 0;
@@ -1541,7 +1541,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
       const row = document.createElement('div');
       row.className = 'task-item' + (plan.done ? ' done' : '');
       row.innerHTML =
-        '<div class="task-checkbox">' + (plan.done ? '✓' : '') + '</div>' +
+        '<button type="button" class="task-checkbox" role="checkbox" aria-label="Toggle task completion" aria-checked="'+plan.done+'">' + (plan.done ? '✓' : '') + '</button>' +
         '<div class="task-text">' + escapeHtml(plan.text) + '</div>' +
         '<span class="task-tag">' + escapeHtml(plan.tag || 'Today') + '</span>';
       row.querySelector('.task-checkbox').addEventListener('click', () => {
@@ -1555,7 +1555,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
 
   function addPlan(text, tag) {
     if (!text || !text.trim()) return;
-    state.plans.unshift({ id: 'p' + Date.now(), text: text.trim(), tag: tag || 'Today', done: false });
+    state.plans.unshift({ id: 'p' + uniqueId(), text: text.trim(), tag: tag || 'Today', done: false });
     if (state.activeView === 'plans') renderPlans();
     saveState();
   }
@@ -1576,7 +1576,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   function renderLogbook() {
     const stream = document.getElementById('logbookStream');
     stream.innerHTML = '';
-    const groups = {};
+    const groups = Object.create(null);
     state.logs.forEach(entry => {
       if (!groups[entry.date]) groups[entry.date] = [];
       groups[entry.date].push(entry);
@@ -1585,7 +1585,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
     Object.keys(groups).forEach(dateLabel => {
       const groupEl = document.createElement('div');
       groupEl.className = 'log-day-group';
-      groupEl.innerHTML = '<div class="log-day-label">' + escapeHtml(dateLabel) + '</div>';
+      groupEl.innerHTML = '<div class="log-day-label">' + escapeHtml(dateLabel===localDay()?'Today':dateLabel) + '</div>';
 
       groups[dateLabel].forEach(entry => {
         const formattedText = escapeHtml(entry.text).replace(
@@ -1607,9 +1607,9 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   function addLogEntry(text) {
     if (!text || !text.trim()) return;
     state.logs.unshift({
-      id: 'l' + Date.now(),
+      id: 'l' + uniqueId(),
       time: formatTimeNow(),
-      date: 'Today',
+      date: localDay(),
       text: text.trim()
     });
     if (state.activeView === 'logbook') renderLogbook();
@@ -1807,6 +1807,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
     }
   });
 
+  function uniqueId(){return globalThis.crypto?.randomUUID?.() || Date.now()+"-"+Math.random().toString(36).slice(2)}
   function formatTimeNow() {
     return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
@@ -1823,12 +1824,12 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   document.querySelectorAll('.smart-tile,.group-row').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})});
   cmdInput.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const rows=[...cmdResults.children];if(!rows.length)return;const i=rows.findIndex(r=>r.classList.contains('active'));rows.forEach(r=>r.classList.remove('active'));const next=rows[(i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length];next.classList.add('active');next.scrollIntoView({block:'nearest'})});
 
-  state.events = Array.isArray(state.events) ? state.events : [];
+  state.events = Array.isArray(state.events) ? state.events.filter(e=>e && typeof e.date==='string' && typeof e.name==='string') : [];
   function localDay(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
   document.getElementById('eventDate').value=localDay();
   function renderHome(){document.getElementById('homeDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});document.getElementById('homeDone').textContent=state.plans.filter(p=>p.done).length+' / '+state.plans.length;document.getElementById('homeRemaining').textContent=state.plans.filter(p=>!p.done).length+' remaining';document.getElementById('homeNotes').textContent=state.notes.length;const list=document.getElementById('homeTasks');list.replaceChildren();state.plans.filter(p=>!p.done).slice(0,4).forEach(p=>{const row=document.createElement('label');row.className='home-task';const c=document.createElement('input');c.type='checkbox';c.onchange=()=>{p.done=c.checked;saveState();renderHome()};row.append(c,document.createTextNode(p.text));list.append(row)});if(!list.children.length)list.textContent='Nothing pending. Enjoy the space.';const e=document.getElementById('homeEvents');e.replaceChildren();state.events.filter(x=>x.date>=localDay()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x=>{const r=document.createElement('div');r.className='home-task';r.textContent=x.date+' · '+x.name;e.append(r)});if(!e.children.length)e.textContent='No upcoming events.'}
   function renderEvents(){const el=document.getElementById('eventList');el.replaceChildren();[...state.events].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{const row=document.createElement('div');row.className='home-task';const label=document.createElement('span');label.style.flex='1';label.textContent=x.date+' · '+x.name;const b=document.createElement('button');b.className='home-link';b.textContent='Remove';b.onclick=()=>{state.events=state.events.filter(y=>y.id!==x.id);saveState();renderEvents()};row.append(label,b);el.append(row)});if(!el.children.length)el.textContent='No events yet.'}
-  document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('eventName'),d=document.getElementById('eventDate');if(!n.value.trim())return;state.events.push({id:Date.now(),name:n.value.trim(),date:d.value});n.value='';saveState();renderEvents()};
+  document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('eventName'),d=document.getElementById('eventDate');if(!n.value.trim()||!d.value)return;state.events.push({id:uniqueId(),name:n.value.trim(),date:d.value});n.value='';saveState();renderEvents()};
   let suggestions=[];const brain=document.getElementById('brainInput'),result=document.getElementById('brainResult'),brainSave=document.getElementById('brainSave');
   const review=document.getElementById('reviewArea'), run=document.getElementById('brainRun'), clear=document.getElementById('brainClear'), notice=document.getElementById('brainNotice'), modeSelect=document.getElementById('assistMode');
   function resetReview(){suggestions=[];result.replaceChildren();review.hidden=true;brainSave.hidden=true;run.disabled=!brain.value.trim();clear.hidden=!brain.value;notice.textContent='';}
@@ -1837,7 +1838,7 @@ button,input,textarea{font:inherit} button:focus-visible,[tabindex]:focus-visibl
   document.getElementById('tryExample').onclick=()=>{if(brain.value.trim())return;brain.value='Buy a notebook tomorrow. Finish my assignment. Idea: start a new project.';resetReview();brain.focus()};
   function updateSave(){const n=suggestions.filter(x=>!x.skip).length;brainSave.disabled=!n;brainSave.textContent='Save '+n+(n===1?' item':' items')}
   run.onclick=()=>{const lines=brain.value.trim().split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;suggestions=modeSelect.value==='summary'?[{kind:'Note',text:lines.slice(0,3).join(' ')}]:lines.map(x=>({kind:/^(buy|finish|call|send|study|review|complete|book|pay|remember to|need to|i need to|i have to|submit|prepare)\b/i.test(x)?'Task':'Note',text:x}));result.replaceChildren();suggestions.forEach(x=>{const row=document.createElement('label');row.className='home-task';const c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=()=>{x.skip=!c.checked;updateSave()};const copy=document.createElement('span');copy.className='suggestion-copy';const type=document.createElement('span');type.className='suggestion-type';type.textContent=x.kind;copy.append(type,document.createTextNode(x.text));row.append(c,copy);result.append(row)});review.hidden=false;brainSave.hidden=false;updateSave();review.scrollIntoView({block:'nearest'});};
-  brainSave.onclick=()=>{const selected=suggestions.filter(x=>!x.skip);if(!selected.length)return;selected.forEach((x,i)=>{if(x.kind==='Task')state.plans.unshift({id:'p'+Date.now()+'-'+i,text:x.text,tag:'Inbox',done:false});else state.notes.unshift({id:'n'+Date.now()+'-'+i,folder:'Personal',title:x.text.slice(0,55),body:x.text,updatedAt:formatTimeNow()})});saveState();brain.value='';resetReview();notice.textContent='Added '+selected.length+' item(s) to your notes and tasks.'};
+  brainSave.onclick=()=>{const selected=suggestions.filter(x=>!x.skip);if(!selected.length)return;selected.forEach((x,i)=>{if(x.kind==='Task')state.plans.unshift({id:'p'+uniqueId(),text:x.text,tag:'Inbox',done:false});else state.notes.unshift({id:'n'+uniqueId(),folder:'Personal',title:x.text.slice(0,55),body:x.text,updatedAt:formatTimeNow()})});saveState();brain.value='';resetReview();notice.textContent='Added '+selected.length+' item(s) to your notes and tasks.'};
 
   updateCounts();
   switchView('home');
